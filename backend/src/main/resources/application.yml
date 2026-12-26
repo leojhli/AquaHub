@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: swim-club-tracker
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/swimclub}
+    username: ${DATABASE_USER:swimclub}
+    password: ${DATABASE_PASSWORD:swimclub}
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: true
+
+server:
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+        # Set COOKIE_SECURE=true wherever the app is served over HTTPS.
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+club:
+  first-coach:
+    username: ${FIRST_COACH_USERNAME:}
+    password: ${FIRST_COACH_PASSWORD:}
