@@ -1,10 +1,10 @@
 spring:
   application:
-    name: swim-club-tracker
+    name: aquahub
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/swimclub}
-    username: ${DATABASE_USER:swimclub}
-    password: ${DATABASE_PASSWORD:swimclub}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/aquahub}
+    username: ${DATABASE_USER:aquahub}
+    password: ${DATABASE_PASSWORD:aquahub}
   servlet:
     multipart:
       max-file-size: 1MB
@@ -14,6 +14,9 @@ spring:
       fail-on-null-for-primitives: true
 
 server:
+  port: ${PORT:8080}
+  # Behind a host's proxy, this finds the visitor's own address and whether they used HTTPS.
+  forward-headers-strategy: native
   servlet:
     session:
       timeout: 8h
@@ -30,6 +33,7 @@ management:
         include: health
 
 club:
+  demo: false
   first-coach:
     username: ${FIRST_COACH_USERNAME:}
     password: ${FIRST_COACH_PASSWORD:}

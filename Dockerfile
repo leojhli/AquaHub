@@ -16,6 +16,6 @@ RUN mvn -q -B package -DskipTests
 FROM eclipse-temurin:21-jre
 RUN useradd --system club
 USER club
-COPY --from=server /app/target/swim-club-tracker-*.jar /app.jar
+COPY --from=server /app/target/aquahub-*.jar /app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app.jar"]

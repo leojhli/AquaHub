@@ -5,7 +5,7 @@ export function SignInPage({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
   return (
     <main className="narrow">
       <img src="/icon.svg" alt="" width="48" height="48" />
-      <h1>Swim Club Tracker</h1>
+      <h1>AquaHub</h1>
       <section>
         <Form
           submit="Sign in"

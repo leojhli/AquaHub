@@ -3,22 +3,22 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: swimclub
-      POSTGRES_USER: swimclub
-      POSTGRES_PASSWORD: swimclub
+      POSTGRES_DB: aquahub
+      POSTGRES_USER: aquahub
+      POSTGRES_PASSWORD: aquahub
     volumes:
       - data:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
-      test: pg_isready -U swimclub
+      test: pg_isready -U aquahub
       interval: 2s
       retries: 30
 
   app:
     build: .
     environment:
-      DATABASE_URL: jdbc:postgresql://db:5432/swimclub
+      DATABASE_URL: jdbc:postgresql://db:5432/aquahub
       SPRING_PROFILES_ACTIVE: demo
     ports:
       - "127.0.0.1:8080:8080"

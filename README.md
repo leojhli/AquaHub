@@ -1,4 +1,4 @@
-# Swim Club Tracker
+# AquaHub
 
 A web app where a swim coach plans practices, records times and sees each swimmer's progress.
 

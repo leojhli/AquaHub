@@ -44,7 +44,7 @@ function App() {
       <header>
         <Link to="/" className="brand">
           <img src="/icon.svg" alt="" width="28" height="28" />
-          Swim Club Tracker
+          AquaHub
         </Link>
         <nav aria-label="Main">
           <NavLink to="/practices">Practices</NavLink>
