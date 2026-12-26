@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { api, type Course, type PersonalBest, type SwimEvent, type Swimmer, type SwimTime, useLoad } from '../api'
-import { count, courseNames, eventName, formatDay, formatTime, isoDay } from '../format'
+import { api, type AttendanceCount, type Course, type IssuedLogin, type PersonalBest, type SwimEvent, type Swimmer, type SwimTime, useLoad } from '../api'
+import { addDays, count, courseNames, eventName, formatDay, formatTime, isoDay } from '../format'
+import { IssuedLoginNote } from '../IssuedLoginNote'
 import { ProgressChart } from '../ProgressChart'
 import { Confirm, Dialog, Field, Form, Loaded, text } from '../ui'
 import { SwimmerDialog } from './SwimmersPage'
@@ -14,6 +15,7 @@ export function SwimmerPage({ id, coach }: { id: number; coach: boolean }) {
   const bests = useLoad<PersonalBest[]>(`/swimmers/${id}/bests`)
   const times = useLoad<SwimTime[]>(`/swimmers/${id}/times`)
   const events = useLoad<SwimEvent[]>('/events')
+  const attendance = useLoad<AttendanceCount>(`/swimmers/${id}/attendance?since=${isoDay(addDays(new Date(), -90))}`)
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState<Open>()
   const [deletingTime, setDeletingTime] = useState<SwimTime>()
@@ -41,25 +43,40 @@ export function SwimmerPage({ id, coach }: { id: number; coach: boolean }) {
                 {s.firstName} {s.lastName}
               </h1>
               <p className="quiet">
-                {s.groupName ?? 'No group'}, born {s.birthYear}
+                {s.leftOn ? `Left the club ${formatDay(s.leftOn)}` : (s.groupName ?? 'No group')}, born {s.birthYear}
               </p>
+              {attendance.data && attendance.data.marked > 0 && (
+                <p className="quiet">
+                  Came to {attendance.data.present} of {count(attendance.data.marked, 'practice')} in the last 90 days
+                </p>
+              )}
+              {coach && !s.consentOn && !s.leftOn && <p className="badge problem">No consent recorded</p>}
             </div>
-            {coach && (
-              <div className="actions">
-                <button type="button" className="primary" onClick={() => setOpen('time')}>
-                  Add time
-                </button>
-                <button type="button" onClick={() => setOpen('edit')}>
-                  Edit
-                </button>
-                <button type="button" onClick={() => setOpen('login')}>
-                  {s.username ? 'Reset password' : 'Create login'}
-                </button>
+            <div className="actions">
+              {coach && (
+                <>
+                  <button type="button" className="primary" onClick={() => setOpen('time')}>
+                    Add time
+                  </button>
+                  <button type="button" onClick={() => setOpen('edit')}>
+                    Edit
+                  </button>
+                  {!s.leftOn && (
+                    <button type="button" onClick={() => setOpen('login')}>
+                      {s.username ? 'Reset password' : 'Create login'}
+                    </button>
+                  )}
+                </>
+              )}
+              <a className="button" href={`/api/swimmers/${id}/data`} download>
+                Download data
+              </a>
+              {coach && (
                 <button type="button" onClick={() => setOpen('delete')}>
                   Delete
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <Loaded from={{ data: bests.data && events.data && times.data, error: bests.error ?? events.error ?? times.error }}>
@@ -123,7 +140,7 @@ export function SwimmerPage({ id, coach }: { id: number; coach: boolean }) {
                 navigate('/swimmers')
               }}
             >
-              This also deletes {count(times.data?.length ?? 0, 'recorded time')} and their login. It can't be undone.
+              This also deletes {count(times.data?.length ?? 0, 'recorded time')}, their attendance and their login. It can't be undone.
             </Confirm>
           )}
           {deletingTime && (
@@ -195,7 +212,7 @@ function Swims({ swims, onDelete }: { swims: SwimTime[]; onDelete?: (swim: SwimT
             <th>Time</th>
             <th>Against best then</th>
             <th>Meet</th>
-            {onDelete && <th className="hidden-label">Delete</th>}
+            {onDelete && <th><span className="hidden">Delete</span></th>}
           </tr>
         </thead>
         <tbody>
@@ -318,7 +335,7 @@ function LoginDialog({
   onClose: () => void
   onIssued: () => void
 }) {
-  const [issued, setIssued] = useState<{ username: string; temporaryPassword: string }>()
+  const [issued, setIssued] = useState<IssuedLogin>()
   // Kept from when the dialog opened, because issuing a login changes swimmer.username.
   const [existing] = useState(swimmer.username)
   const issue = async (username: string) => {
@@ -329,23 +346,7 @@ function LoginDialog({
   return (
     <Dialog title={existing ? 'Reset password' : 'Create login'} onClose={onClose}>
       {issued ? (
-        <>
-          <p>
-            Give these to {swimmer.firstName}. The password is shown only once, and they will choose their own when they
-            sign in.
-          </p>
-          <dl className="credentials">
-            <dt>Username</dt>
-            <dd>{issued.username}</dd>
-            <dt>Temporary password</dt>
-            <dd>{issued.temporaryPassword}</dd>
-          </dl>
-          <div className="actions">
-            <button type="button" className="primary" onClick={onClose}>
-              Done
-            </button>
-          </div>
-        </>
+        <IssuedLoginNote login={issued} name={swimmer.firstName} onDone={onClose} />
       ) : existing ? (
         <Form submit="Reset password" onCancel={onClose} action={() => issue(existing)}>
           <p>
@@ -353,6 +354,18 @@ function LoginDialog({
             them.
           </p>
         </Form>
+      ) : !swimmer.consentOn ? (
+        <>
+          <p>
+            First record who agreed to {swimmer.firstName}'s data being kept, and when. Do that under Edit. For anyone
+            under 18, ask a parent or guardian.
+          </p>
+          <div className="actions">
+            <button type="button" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        </>
       ) : (
         <Form submit="Create login" onCancel={onClose} action={(form) => issue(text(form, 'username'))}>
           <Field label="Username" hint="3 to 40 letters, numbers, dots, dashes or underscores.">

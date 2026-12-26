@@ -17,7 +17,25 @@ export type Swimmer = {
   groupId: number | null
   groupName: string | null
   username: string | null
+  consentOn: string | null
+  consentBy: string
+  leftOn: string | null
 }
+export type Coach = { id: number; displayName: string; username: string; you: boolean }
+export type IssuedLogin = { username: string; temporaryPassword: string }
+export type Kind = 'SWIM' | 'KICK' | 'PULL' | 'DRILL'
+/** One line of a set. A null stroke is the swimmer's choice. */
+export type SetLine = {
+  repeats: number
+  distance: number
+  stroke: Stroke | null
+  kind: Kind
+  sendOffSeconds: number | null
+  paceDistance: number | null
+  pacePercent: number | null
+  note: string
+}
+export type Block = { name: string; rounds: number; lines: SetLine[] }
 export type Practice = {
   id: number
   groupId: number
@@ -27,8 +45,13 @@ export type Practice = {
   startTime: string
   durationMinutes: number
   location: string
-  plan: string
+  notes: string
+  course: Course
+  sets: Block[]
+  distance: number
 }
+export type Attendance = { swimmerId: number; swimmerName: string; present: boolean | null }
+export type AttendanceCount = { marked: number; present: number }
 export type Course = 'SCM' | 'LCM' | 'SCY'
 export type Stroke = 'FREE' | 'BACK' | 'BREAST' | 'FLY' | 'IM'
 export type SwimEvent = { id: number; distance: number; stroke: Stroke; course: Course }
@@ -56,6 +79,30 @@ export type RecentBest = {
   timeCs: number
   previousBestCs: number
   swumOn: string
+}
+export type SwimmerBest = {
+  swimmerId: number
+  swimmerName: string
+  birthYear: number
+  eventId: number
+  timeCs: number
+  swumOn: string
+}
+export type ActivityEntry = {
+  id: number
+  at: string
+  coach: string
+  action: string
+  swimmerId: number | null
+  swimmerName: string | null
+}
+export type RosterRow = {
+  line: number
+  swimmerName: string
+  birthYear: string
+  groupName: string
+  status: 'OK' | 'DUPLICATE' | 'PROBLEM'
+  problem: string | null
 }
 export type ImportRow = {
   line: number
@@ -126,12 +173,16 @@ export function messageOf(error: unknown) {
   return error instanceof ApiError ? error.message : 'Something went wrong. Try again.'
 }
 
-/** Loads a path, and loads it again on reload(). Nothing is shown from a path that is no longer wanted. */
-export function useLoad<T>(path: string) {
-  const [state, setState] = useState<{ path: string; data?: T; error?: string }>({ path })
+/**
+ * Loads a path, and loads it again on reload(). Nothing is shown from a path that is no longer wanted.
+ * A null path loads nothing, for when the path isn't known yet.
+ */
+export function useLoad<T>(path: string | null) {
+  const [state, setState] = useState<{ path: string | null; data?: T; error?: string }>({ path })
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
+    if (path === null) return
     let wanted = true
     api<T>('GET', path).then(
       (data) => wanted && setState({ path, data }),

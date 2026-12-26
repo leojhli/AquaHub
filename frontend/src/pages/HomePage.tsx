@@ -22,14 +22,14 @@ export function HomePage() {
             {(list) =>
               list.length === 0 ? (
                 <p className="quiet">
-                  Nothing planned for the next 7 days. <Link to="/practices">Plan a practice</Link>
+                  Nothing planned for the next 7 days. <Link to="/practices/new">Plan a practice</Link>
                 </p>
               ) : (
                 <ul className="rows">
                   {list.map((p) => (
                     <li key={p.id}>
                       <div>
-                        <strong>{p.title}</strong>
+                        <Link to={`/practices/${p.id}`}>{p.title}</Link>
                         <span className="quiet">
                           {p.groupName}, {formatWeekday(p.practiceDate)}
                         </span>

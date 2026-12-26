@@ -1,7 +1,6 @@
 package app.aquahub.auth;
 
 import app.aquahub.web.ConflictException;
-import app.aquahub.web.NotFoundException;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.DuplicateKeyException;
@@ -57,12 +56,12 @@ public class UserRepository {
     }
 
     void deleteBySwimmer(long swimmerId) {
-        db.sql("delete from app_user where swimmer_id = :id").param("id", swimmerId).update();
+        findBySwimmer(swimmerId).ifPresent(user -> delete(user.id()));
     }
 
-    void deleteCoach(long id) {
-        if (db.sql("delete from app_user where id = :id and role = 'COACH'").param("id", id).update() == 0) {
-            throw new NotFoundException("Coach");
+    void delete(long id) {
+        if (db.sql("delete from app_user where id = :id and not fixed").param("id", id).update() == 0) {
+            throw new ConflictException("The demo's own logins can't be removed.");
         }
     }
 
@@ -100,9 +99,9 @@ public class UserRepository {
         }
     }
 
-    /** For the demo, whose passwords are public. */
-    public void fixPasswords() {
-        db.sql("update app_user set fixed_password = true").update();
+    /** For the demo, whose passwords are public: keeps every login there is now from being changed or removed. */
+    public void fixLogins() {
+        db.sql("update app_user set fixed = true").update();
     }
 
     void changePassword(long userId, String passwordHash, boolean mustChangePassword) {
@@ -110,7 +109,7 @@ public class UserRepository {
                 update app_user
                 set password_hash = :hash, must_change_password = :mustChange,
                     credentials_version = credentials_version + 1
-                where id = :id and not fixed_password
+                where id = :id and not fixed
                 """)
                 .param("hash", passwordHash)
                 .param("mustChange", mustChangePassword)

@@ -1,0 +1,17 @@
+# The public demo on Render's free plan. See "Put the demo online" in the README.
+services:
+  - type: web
+    name: aquahub
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /actuator/health/liveness
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo
+      - key: COOKIE_SECURE
+        value: "true"
+      # Asked for when the service is created.
+      - key: DATABASE_URL
+        sync: false

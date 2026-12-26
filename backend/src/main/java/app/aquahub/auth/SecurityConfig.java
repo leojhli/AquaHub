@@ -31,7 +31,7 @@ class SecurityConfig {
                                 "/api/swimmers/*/**")
                         .hasAnyRole("COACH", "SWIMMER")
                         .requestMatchers("/api/**").hasRole("COACH")
-                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/**").denyAll()
                         .anyRequest().permitAll())
                 .csrf(csrf -> csrf.spa())

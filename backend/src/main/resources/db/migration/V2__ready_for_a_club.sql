@@ -19,8 +19,8 @@ create index swim_time_event_idx on swim_time (event_id, swimmer_id, time_cs);
 -- Recent personal bests start from the newest swims.
 create index swim_time_swum_on_idx on swim_time (swum_on);
 
--- The demo's logins are public, so nobody may change their passwords and lock out the next visitor.
-alter table app_user add column fixed_password boolean not null default false;
+-- The demo's logins are public, so nobody may change or remove them and lock out the next visitor.
+alter table app_user add column fixed boolean not null default false;
 
 -- Has a row only in a database that the demo created. The demo never clears any other database.
 create table demo_club (created_at timestamptz not null default now());

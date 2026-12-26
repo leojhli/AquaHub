@@ -76,3 +76,17 @@ export function timeTicks(min: number, max: number) {
   const last = Math.max(Math.ceil(max / step) * step, first + step)
   return Array.from({ length: Math.round((last - first) / step) + 1 }, (_, i) => first + i * step)
 }
+
+/** 100 seconds is written 1:40, as on a pace clock. */
+export function formatSendOff(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
+/** Reads 1:40, :40 or 100 as seconds. Returns null for anything else. */
+export function parseSendOff(text: string) {
+  const match = text.trim().match(/^(?:(\d{0,2}):(\d{2})|(\d{1,4}))$/)
+  if (!match) return null
+  if (match[3]) return Number(match[3])
+  const seconds = Number(match[2])
+  return seconds < 60 ? Number(match[1] || 0) * 60 + seconds : null
+}

@@ -58,9 +58,7 @@ class CoachController {
         if (id == me.id()) {
             throw new ConflictException("Change your own password from your name at the top of the page.");
         }
-        return logins.reset(users.findById(id)
-                .filter(u -> u.role() == Role.COACH)
-                .orElseThrow(() -> new NotFoundException("Coach")));
+        return logins.reset(coach(id));
     }
 
     /** Nobody can remove themselves, so the club always keeps at least one coach. */
@@ -71,6 +69,12 @@ class CoachController {
         if (id == me.id()) {
             throw new ConflictException("You can't remove yourself. Ask another coach to do it.");
         }
-        users.deleteCoach(id);
+        users.delete(coach(id).id());
+    }
+
+    private ClubUser coach(long id) {
+        return users.findById(id)
+                .filter(u -> u.role() == Role.COACH)
+                .orElseThrow(() -> new NotFoundException("Coach"));
     }
 }

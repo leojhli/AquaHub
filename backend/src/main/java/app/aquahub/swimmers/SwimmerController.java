@@ -71,8 +71,10 @@ class SwimmerController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
     @Logged("Deleted a swimmer")
-    void delete(@PathVariable long id) {
+    public void delete(@PathVariable long id) {
+        logins.removeForSwimmer(id);
         swimmers.delete(id);
     }
 

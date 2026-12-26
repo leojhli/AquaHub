@@ -15,7 +15,14 @@ RUN mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre
 RUN useradd --system club
+WORKDIR /app
+COPY --from=server /app/target/aquahub-*.jar /tmp/app.jar
+# Starting once here saves the loaded classes to a file, which makes every later start much faster.
+# The options must match the ones below, or Java ignores the file. No database is needed for it.
+ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxRAMPercentage=60"
+RUN java -Djarmode=tools -jar /tmp/app.jar extract --destination . \
+    && java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh \
+        -Dspring.flyway.enabled=false -jar app.jar
 USER club
-COPY --from=server /app/target/aquahub-*.jar /app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app.jar"]
+ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-jar", "app.jar"]

@@ -176,7 +176,7 @@ class DemoData implements ApplicationRunner {
             }
             addPractices(groupId, group, today, random);
         }
-        users.fixPasswords();
+        users.fixLogins();
         log.info("Created the demo club. Sign in as {} or {} with the password {}.", COACH, SWIMMER, PASSWORD);
     }
 

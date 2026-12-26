@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addDays, formatTime, isoDay, mondayOf, parseDay, timeTicks } from './format'
+import { addDays, formatSendOff, formatTime, isoDay, mondayOf, parseDay, parseSendOff, timeTicks } from './format'
 
 test('writes times as swimmers do', () => {
   expect(formatTime(2831)).toBe('28.31')
@@ -21,4 +21,14 @@ test('starts weeks on Monday', () => {
 test('covers the range with round ticks', () => {
   expect(timeTicks(6245, 6510)).toEqual([6200, 6300, 6400, 6500, 6600])
   expect(timeTicks(3000, 3000)).toEqual([3000, 3010])
+})
+
+test('reads send-offs the way coaches write them', () => {
+  expect(parseSendOff('1:40')).toBe(100)
+  expect(parseSendOff(':45')).toBe(45)
+  expect(parseSendOff('90')).toBe(90)
+  expect(parseSendOff('1:75')).toBeNull()
+  expect(parseSendOff('soon')).toBeNull()
+  expect(formatSendOff(100)).toBe('1:40')
+  expect(formatSendOff(45)).toBe('0:45')
 })
