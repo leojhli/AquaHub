@@ -3,6 +3,9 @@ import { type Practice, type RecentBest, type SwimEvent, useLoad } from '../api'
 import { addDays, count, courseNames, eventName, formatClock, formatDay, formatTime, formatWeekday, isoDay } from '../format'
 import { Loaded } from '../ui'
 
+// The server sends at most this many.
+const mostBests = 20
+
 export function HomePage() {
   const today = new Date()
   const practices = useLoad<Practice[]>(`/practices?from=${isoDay(today)}&to=${isoDay(addDays(today, 6))}`)
@@ -47,7 +50,7 @@ export function HomePage() {
                 <p className="quiet">No personal bests in the last 30 days.</p>
               ) : (
                 <>
-                  <p className="quiet">{count(list.length, 'best')} in the last 30 days{list.length === 50 && ', newest first'}</p>
+                  <p className="quiet">{list.length === mostBests ? `The latest ${mostBests}` : count(list.length, 'best')} from the last 30 days</p>
                   <ul className="rows">
                     {list.map((b) => {
                       const event = events.data?.find((e) => e.id === b.eventId)

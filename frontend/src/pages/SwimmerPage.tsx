@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { api, type Course, type PersonalBest, type SwimEvent, type Swimmer, type SwimTime, useLoad } from '../api'
 import { count, courseNames, eventName, formatDay, formatTime, isoDay } from '../format'
@@ -18,6 +18,7 @@ export function SwimmerPage({ id, coach }: { id: number; coach: boolean }) {
   const [open, setOpen] = useState<Open>()
   const [deletingTime, setDeletingTime] = useState<SwimTime>()
   const navigate = useNavigate()
+  const progress = useRef<HTMLElement>(null)
 
   const close = () => setOpen(undefined)
   const reloadTimes = () => {
@@ -75,10 +76,14 @@ export function SwimmerPage({ id, coach }: { id: number; coach: boolean }) {
                       events={swum}
                       bests={bests.data!}
                       selectedId={selected.id}
-                      onSelect={(e) => setParams({ event: String(e.id) }, { replace: true })}
+                      onSelect={(e) => {
+                        setParams({ event: String(e.id) }, { replace: true })
+                        // On a phone the chart is below the list, out of sight.
+                        if (window.innerWidth < 896) progress.current?.scrollIntoView()
+                      }}
                     />
                   </section>
-                  <section>
+                  <section ref={progress}>
                     <h2>
                       {eventName(selected)} <span className="quiet">{courseNames[selected.course]}</span>
                     </h2>

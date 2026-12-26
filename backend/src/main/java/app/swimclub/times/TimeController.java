@@ -53,7 +53,7 @@ class TimeController {
 
     @GetMapping("/recent-bests")
     List<RecentBest> recentBests(@RequestParam LocalDate since) {
-        return times.recentBests(since, 50);
+        return times.recentBests(since, 20);
     }
 
     @GetMapping("/swimmers/{id}/times")

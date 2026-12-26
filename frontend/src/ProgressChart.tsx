@@ -16,7 +16,10 @@ export function ProgressChart({ swims, label }: { swims: SwimTime[]; label: stri
     .map((swim) => ({ at: parseDay(swim.swumOn).getTime(), cs: swim.timeCs, swim }))
   const best = Math.min(...points.map((p) => p.cs))
   const bestIndex = points.findIndex((p) => p.cs === best)
-  const ticks = timeTicks(best, Math.max(...points.map((p) => p.cs)))
+  const slowest = Math.max(...points.map((p) => p.cs))
+  // The room below the best swim holds its label.
+  const room = Math.max((slowest - best) * 0.25, 10)
+  const ticks = timeTicks(best - room, slowest)
 
   return (
     <figure className="chart">

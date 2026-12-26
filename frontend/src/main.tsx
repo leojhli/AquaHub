@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useParams } from 'react-router'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router'
 import { api, ApiError, type Me, messageOf, whenSignedOut } from './api'
 import { GroupsPage } from './pages/GroupsPage'
 import { HomePage } from './pages/HomePage'
@@ -17,6 +17,7 @@ function App() {
   // undefined while the first check is running, null when signed out
   const [me, setMe] = useState<Me | null>()
   const [error, setError] = useState('')
+  const navigate = useNavigate()
 
   useEffect(() => {
     whenSignedOut(() => setMe(null))
@@ -24,6 +25,13 @@ function App() {
       e instanceof ApiError && e.status === 401 ? setMe(null) : setError(messageOf(e)),
     )
   }, [])
+
+  async function signOut() {
+    await api('POST', '/auth/logout')
+    setMe(null)
+    // The next person to sign in here may not be allowed on this page.
+    navigate('/')
+  }
 
   if (error) return <ErrorNote>{error}</ErrorNote>
   if (me === undefined) return null
@@ -52,7 +60,7 @@ function App() {
         </nav>
         <div className="account">
           <Link to="/password">{me.displayName}</Link>
-          <button type="button" onClick={() => api('POST', '/auth/logout').finally(() => setMe(null))}>
+          <button type="button" onClick={signOut}>
             Sign out
           </button>
         </div>

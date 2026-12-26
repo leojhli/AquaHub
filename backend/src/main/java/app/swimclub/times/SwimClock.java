@@ -40,7 +40,7 @@ public final class SwimClock {
     public static void checkPlausible(int cs, int distance) {
         if (cs < distance * FASTEST_CS_PER_UNIT) {
             throw new InvalidInputException(
-                    format(cs) + " is faster than any world record for " + distance + ". Check the time.");
+                    format(cs) + " is faster than any world record for a " + distance + ". Check the time.");
         }
     }
 }
